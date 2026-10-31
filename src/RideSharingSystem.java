@@ -12,7 +12,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         drivers = new DriverList();
         rides = new RideList();
     }
-
+    // loading files using scanner
     public boolean loadRidersFromCSV(String ridersFilePath){
 
         Scanner input = null;
@@ -22,7 +22,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 String riderData = input.nextLine().trim();
                 if(riderData.isEmpty())
                     continue;
-                try{
+                try{        // trim the data and store them in variable
                     String[] data = riderData.split(",");
                     int id = Integer.parseInt(data[0].trim());
                     String name = data[1].trim();
@@ -33,9 +33,9 @@ public class RideSharingSystem implements IRideSharingSystem {
                     Rider rider = new Rider(id, name, email, phoneNumber, city);
                     addRider(rider);
                 } catch(IllegalArgumentException e){
-
+                // there is no specific need to adjust exception
                 } catch(ArrayIndexOutOfBoundsException e){
-
+                // there is no specific need to adjust exception
                 }
             }
             return true;
@@ -43,7 +43,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             return false;
         } finally {
             if(input != null)
-                input.close();
+                input.close();      // must close the stream
         }
     }
 
@@ -62,7 +62,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String name = data[1].trim();
                     String phoneNumber = data[2].trim();
                     String vehiclePlate = data[3].trim();
-                    VehicleType vehicleType = VehicleType.valueOf(data[4].trim());
+                    VehicleType vehicleType = VehicleType.valueOf(data[4].trim()); // enum must be parsed after trimming
 
                     Driver driver = new Driver(id, name, phoneNumber, vehiclePlate, vehicleType);
                     addDriver(driver);
@@ -99,7 +99,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String dropoffLocation = data[4].trim();
                     int driverID = Integer.parseInt(data[5].trim());
                     int[] riderIDs = formatRiderIds(data[6]);
-
+                    // depending on the ride type:
                     if(rideType.equals("PRIVATE"))
                         schedulePrivateRide(pickupLocation, pickupTime, dropoffTime, dropoffLocation, riderIDs[0], driverID);
                     else if(rideType.equals("SHARED"))
@@ -208,7 +208,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         IRider rider = riders.findById(riderId);
         if(rider == null)
             return false;
-
+        // remove rider from all records
         LinkedList<IRide> history = rider.getRideHistory();
         if(!history.empty()){
             history.findFirst();
@@ -238,7 +238,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         riders.removeById(riderId);
         return true;
     }
-
+    // private are used to minimize code redundency
     private void removeFromHistory(LinkedList<IRide> history, int rideId){
         if(history.empty())
             return;
@@ -253,7 +253,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             history.findNext();
         }
     }
-
+    // remove driver from all records
     public boolean removeDriver(int driverId){
 
         IDriver driver = drivers.findById(driverId);
@@ -293,7 +293,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         drivers.removeById(driverId);
         return true;
     }
-
+    // checking the validity of time
     private boolean timeIsValid(IDateTime pickup, IDateTime dropoff){
         return pickup != null && dropoff != null && pickup.compareTo(dropoff) < 0;
     }
@@ -302,7 +302,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
         if(!timeIsValid(pickupTime, dropoffTime))
             return false;
-
+        // only one rider
         IRider rider = riders.findById(riderId);
         IDriver driver = drivers.findById(driverId);
         if(rider == null || driver == null)
@@ -317,7 +317,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         addToHistory(driver, ride);
         return true;
     }
-
+    // all riders ids must be added
     public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime, String dropoffLocation, int[] riderIds, int driverId){
 
         if(riderIds == null || riderIds.length == 0 || !timeIsValid(pickupTime, dropoffTime))
@@ -348,7 +348,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         addToHistory(driver, ride);
         return true;
     }
-
+    // to check for any conflict or overlapping
     private boolean hasConflict(IPerson person, IDateTime pickup, IDateTime dropoff){
         LinkedList<IRide> history = person.getRideHistory();
         if(history.empty())
@@ -388,7 +388,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         LinkedList<IRide> ridesAtPickup = rides.findByPickupLocation(pickupLocation);
         if(ridesAtPickup.empty())
             return result;
-
+        // all rides including shared and private, so must cast it.
         ridesAtPickup.findFirst();
         while(true){
             IRide ride = ridesAtPickup.retrieve();

@@ -13,7 +13,7 @@ public class RiderList implements IRiderList{
         if(rider == null)
             return false;
 
-        if(riders.empty()){
+        if(riders.empty()){         // direct insert if it is empty
             riders.insert(rider);
             nbRiders++;
             return true;
@@ -22,10 +22,10 @@ public class RiderList implements IRiderList{
 
         while(true){
             IRider listRider = riders.retrieve();
-            if(rider.getId() == listRider.getId())
+            if(rider.getId() == listRider.getId())      // checking for duplicate
                 return false;
 
-            if(rider.getId() < listRider.getId()){
+            if(rider.getId() < listRider.getId()){      // keeping order
                 riders.update(rider);
                 riders.insert(listRider);
                 nbRiders++;
@@ -50,7 +50,7 @@ public class RiderList implements IRiderList{
         for(int i = 0; i < nbRiders; i++){
             IRider listRider = riders.retrieve();
             if(riderId == listRider.getId())
-                return listRider;
+                return listRider;       // once found stop
             riders.findNext();
         }
         return null;
@@ -61,7 +61,7 @@ public class RiderList implements IRiderList{
         LinkedList<IRider> listOfRiders = new LinkedList<IRider>();
         if(riders.empty())
             return listOfRiders;
-
+        // returning a list of matching name riders
         riders.findFirst();
         for(int i = 0; i < nbRiders; i++){
             if(fullName.equals(riders.retrieve().getName()))
@@ -105,7 +105,7 @@ public class RiderList implements IRiderList{
         LinkedList<IRider> listOfRiders = new LinkedList<IRider>();
         if(riders.empty())
             return listOfRiders;
-
+        // return list of all riders
         riders.findFirst();
         for(int i = 0; i < nbRiders; i++){
             listOfRiders.insert(riders.retrieve());
@@ -116,7 +116,7 @@ public class RiderList implements IRiderList{
 
     public boolean removeById(int riderId){
 
-        if(findById(riderId) != null){      // current is set on the rider we wish to remove bt findById() method
+        if(findById(riderId) != null){      // current is set on the rider we wish to remove by findById() method
             riders.remove();
             nbRiders--;
             return true;
@@ -140,7 +140,7 @@ public class RiderList implements IRiderList{
         if(riders.empty() || fullName == null)
             return count;
 
-        riders.findFirst();
+        riders.findFirst();         //remove all riders of matching name
         for(int i = 0; i < nbRiders; i++){
             if(fullName.equals(riders.retrieve().getName())){
                 riders.remove();
@@ -149,7 +149,7 @@ public class RiderList implements IRiderList{
             else
                 riders.findNext();
         }
-        nbRiders = nbRiders - count;
+        nbRiders = nbRiders - count; // updating after the loop to avoid loop jumping
         return count;
     }
 
