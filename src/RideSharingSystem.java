@@ -3,15 +3,23 @@ import java.util.Scanner;
 
 public class RideSharingSystem implements IRideSharingSystem {
 
-    private RiderList riders;
-    private DriverList drivers;
-    private RideList rides;
+    //Rider index
+    private IBST<Integer, IRider> riderById = new BST<>();
+    private IBST<String, IBST<Integer, IRider>> ridersByName = new BST<>();
+    private IBST<String, IBST<Integer, IRider>> ridersByCity = new BST<>();
+    //Driver index
+    private IBST<Integer, IDriver> driverById = new BST<>();
+    private IBST<String, IDriver> driversByPlate = new BST<>();
+    private IBST<VehicleType, IBST<Integer, IDriver>> driversByType = new BST<>();
+    //Ride index
+    private IBST<Integer, IRide> ridesById = new BST<>();
+    private IBST<String, IBST<Integer, IRide>> ridesByLocation = new BST<>();
+    private IBST<IDateTime, IBST<Integer, IRide>> ridesByTime = new BST<>();
 
     public RideSharingSystem(){
-        riders = new RiderList();
-        drivers = new DriverList();
-        rides = new RideList();
     }
+
+
     // loading files using scanner
     public boolean loadRidersFromCSV(String ridersFilePath){
 
@@ -416,4 +424,107 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rides.getAllAlphabetically();
     }
 
+    public LinkedList<IRide> searchRidesByPickupTimeRange(IDateTime from, IDateTime to) {
+        LinkedList<IRide> result = new LinkedList<IRide>();
+        if (from == null || to == null)
+            return result;
+
+        //one tree for each pickup time in range
+        LinkedList<IBST<Integer, IRide>> trees = ridesByTime.rangeSearch(from, to);
+        if (trees.empty())
+            return result;
+
+        trees.findFirst();
+        while (true) {
+            LinkedList<IRide> rides = trees.retrieve().inOrder(); //get them in order
+            if (!rides.empty()) {
+                rides.findFirst();
+                while (true) { //copy all rides to the result
+                    result.insert(rides.retrieve());
+                    if (rides.last())
+                        break;
+                    rides.findNext();
+                }
+            }
+            if (trees.last())
+                break;
+            trees.findNext();
+        }
+        return result;
+    }
+
+    public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
+        LinkedList<IDriver> result = new LinkedList<IDriver>();
+        if (timeSlot == null || vehicleType == null || !driversByType.findKey(vehicleType))
+            return result;
+
+        LinkedList<IDriver> drivers = driversByType.retrieve().inOrder();
+        if (drivers.empty())
+            return result;
+
+        drivers.findFirst();
+        while (true) {
+            IDriver driver = drivers.retrieve();
+            if (!driver.getSchedule().findKey(timeSlot))
+                result.insert(driver);
+            if (drivers.last())
+                break;
+            drivers.findNext();
+        }
+        return result;
+    }
+
+    public int nbKeyCompRiderById(int riderId) {
+        return ridersById.nbKeyComp(riderId);
+    }
+
+    public int indexSize(IndexName index) {
+        switch (index) {
+            case RIDERS_BY_ID:
+                return ridersById.size();
+            case RIDERS_BY_NAME:
+                return ridersByName.size();
+            case RIDERS_BY_HOME_CITY:
+                return ridersByCity.size();
+            case DRIVERS_BY_ID:
+                return driversById.size();
+            case DRIVERS_BY_PLATE:
+                return driversByPlate.size();
+            case DRIVERS_BY_VEHICLE_TYPE:
+                return driversByType.size();
+            case RIDES_BY_ID:
+                return ridesById.size();
+            case RIDES_BY_PICKUP_LOCATION:
+                return ridesByLocation.size();
+            case RIDES_BY_PICKUP_TIME:
+                return ridesByTime.size();
+            default:
+                return 0;
+        }
+    }
+
+    public int indexHeight(IndexName index) {
+        switch (index) {
+            case RIDERS_BY_ID:
+                return ridersById.height();
+            case RIDERS_BY_NAME:
+                return ridersByName.height();
+            case RIDERS_BY_HOME_CITY:
+                return ridersByCity.height();
+            case DRIVERS_BY_ID:
+                return driversById.height();
+            case DRIVERS_BY_PLATE:
+                return driversByPlate.height();
+            case DRIVERS_BY_VEHICLE_TYPE:
+                return driversByType.height();
+            case RIDES_BY_ID:
+                return ridesById.height();
+            case RIDES_BY_PICKUP_LOCATION:
+                return ridesByLocation.height();
+            case RIDES_BY_PICKUP_TIME:
+                return ridesByTime.height();
+            default:
+                return 0;
+        }
+    }
 }
