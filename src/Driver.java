@@ -1,74 +1,55 @@
-// Represents a driver
+// A driver has everything a person has, plus a vehicle plate and a vehicle type
 public class Driver extends Person implements IDriver {
 
     private String vehiclePlate;
     private VehicleType vehicleType;
 
-    // Creates a driver
-    public Driver(int id, String name, String phoneNumber,
-                  String vehiclePlate, VehicleType vehicleType) {
-
+    // same order as the CSV file: id, name, phone, plate, vehicleType
+    public Driver(int id, String name, String phoneNumber, String vehiclePlate, VehicleType vehicleType) {
         super(id, name, phoneNumber);
-        this.setVehiclePlate(vehiclePlate);
-        this.setVehicleType(vehicleType);
+
+        if (!isValidPlate(vehiclePlate))
+            throw new IllegalArgumentException("Invalid vehicle plate: " + vehiclePlate);
+
+        this.vehiclePlate = vehiclePlate;
+        this.vehicleType = vehicleType;
     }
 
-    // Returns the vehicle plate
+    // plate must be 3 capital letters then 4 digits, like "ABC1234"
+    private boolean isValidPlate(String plate) {
+        if (plate == null || plate.length() != 7)
+            return false;
+        for (int i = 0; i < 3; i++) {
+            char c = plate.charAt(i);
+            if (c < 'A' || c > 'Z')
+                return false;
+        }
+        for (int i = 3; i < 7; i++) {
+            char c = plate.charAt(i);
+            if (c < '0' || c > '9')
+                return false;
+        }
+        return true;
+    }
+
+    @Override
     public String getVehiclePlate() {
         return vehiclePlate;
     }
 
-    // Sets the vehicle plate
-    public void setVehiclePlate(String vehiclePlate) {
-
-        if (vehiclePlate == null || vehiclePlate.length() != 7) {
-            throw new IllegalArgumentException("Invalid vehicle plate!");
-        }
-
-        for (int i = 0; i < 3; i++) {
-            if (vehiclePlate.charAt(i) < 'A'
-                    || vehiclePlate.charAt(i) > 'Z') {
-                throw new IllegalArgumentException("Invalid vehicle plate!");
-            }
-        }
-
-        for (int i = 3; i < 7; i++) {
-            if (vehiclePlate.charAt(i) < '0'
-                    || vehiclePlate.charAt(i) > '9') {
-                throw new IllegalArgumentException("Invalid vehicle plate!");
-            }
-        }
-
-        this.vehiclePlate = vehiclePlate;
-    }
-
-    // Returns the vehicle type
+    @Override
     public VehicleType getVehicleType() {
         return vehicleType;
     }
 
-    // Sets the vehicle type
-    public void setVehicleType(VehicleType vehicleType) {
-        this.vehicleType = vehicleType;
-    }
-
-    // Compares drivers by ID
+    // drivers are compared by ID
+    @Override
     public int compareTo(IDriver other) {
-
-        if (getId() < other.getId()) {
-            return -1;
-        } else if (getId() > other.getId()) {
-            return 1;
-        } else {
-            return 0;
-        }
+        return getId() - other.getId();
     }
 
-    // Returns driver information
     @Override
     public String toString() {
-        return super.toString()
-                + "\n\tVEHICLE PLATE: " + vehiclePlate
-                + " | VEHICLE TYPE: " + vehicleType + ".";
+        return "Driver [" + super.toString() + ", Plate: " + vehiclePlate + ", Vehicle type: " + vehicleType + "]";
     }
 }
