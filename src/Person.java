@@ -1,50 +1,62 @@
+// Common stuff for riders and drivers: ID, name, phone, and schedule
 public abstract class Person implements IPerson {
 
-    private final int id;       // once initialized, never changed
+    private int id;
     private String name;
     private String phoneNumber;
-    private LinkedList<IRide> rideHistory;
+    private IBST<ITimeSlot, IRide> schedule; // this person's rides, sorted by time
 
     public Person(int id, String name, String phoneNumber) {
-    this.id = id;
-    rideHistory = new LinkedList<IRide>();
-    setName(name);
-    setPhoneNumber(phoneNumber);
-}
+        if (!isValidPhone(phoneNumber))
+            throw new IllegalArgumentException("Phone number must be exactly 10 digits: " + phoneNumber);
 
-    public int getId(){
+        this.id = id;
+        this.name = name;
+        this.phoneNumber = phoneNumber;
+        this.schedule = new BST<ITimeSlot, IRide>();
+    }
+
+    @Override
+    public int getId() {
         return id;
     }
 
-    public String getName(){
+    @Override
+    public String getName() {
         return name;
     }
 
-    public void setName(String name){
-        this.name =name;
-    }
-
-    public String getPhoneNumber(){
+    @Override
+    public String getPhoneNumber() {
         return phoneNumber;
     }
 
-    public void setPhoneNumber(String phoneNumber){
-        if(phoneNumber == null || phoneNumber.length() != 10)       // check for null or wrong input size
-            throw new IllegalArgumentException("Phone number must consist of 10 digits!");
-
-        for(int i = 0; i < phoneNumber.length(); i++){
-            char letter = phoneNumber.charAt(i);        // going through each character in the string
-            if(letter > '9' || letter < '0')          // checking for range (for english character or any other symbol, ASCII code is never in this range)
-                throw new IllegalArgumentException("Phone number must consist of only numeric characters!");
-        }
+    @Override
+    public void setPhoneNumber(String phoneNumber) {
+        if (!isValidPhone(phoneNumber))
+            throw new IllegalArgumentException("Phone number must be exactly 10 digits: " + phoneNumber);
         this.phoneNumber = phoneNumber;
     }
 
-    public LinkedList<IRide> getRideHistory() {
-    return rideHistory;
+    // phone must be exactly 10 digits
+    private boolean isValidPhone(String phone) {
+        if (phone == null || phone.length() != 10)
+            return false;
+        for (int i = 0; i < phone.length(); i++) {
+            char c = phone.charAt(i);
+            if (c < '0' || c > '9')
+                return false;
+        }
+        return true;
     }
 
-    public String toString(){
-        return "Person Info:\n\tID: " + id + " | NAME: " + name + " | PHONE NUMBER: " + phoneNumber + ".";
+    @Override
+    public IBST<ITimeSlot, IRide> getSchedule() {
+        return schedule;
+    }
+
+    @Override
+    public String toString() {
+        return "ID: " + id + ", Name: " + name + ", Phone: " + phoneNumber;
     }
 }
