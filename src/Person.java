@@ -1,62 +1,46 @@
-// Common stuff for riders and drivers: ID, name, phone, and schedule
 public abstract class Person implements IPerson {
 
-    private int id;
+    private final int id;       // once initialized, never changed
     private String name;
     private String phoneNumber;
-    private IBST<ITimeSlot, IRide> schedule; // this person's rides, sorted by time
+    private IBST<ITimeSlot, IRide> schedule;   // this person's rides, sorted by time slot
 
     public Person(int id, String name, String phoneNumber) {
-        if (!isValidPhone(phoneNumber))
-            throw new IllegalArgumentException("Phone number must be exactly 10 digits: " + phoneNumber);
+    this.id = id;
+    schedule = new BST<ITimeSlot, IRide>();
+    this.name = name;
+    setPhoneNumber(phoneNumber);
+}
 
-        this.id = id;
-        this.name = name;
-        this.phoneNumber = phoneNumber;
-        this.schedule = new BST<ITimeSlot, IRide>();
-    }
-
-    @Override
-    public int getId() {
+    public int getId(){
         return id;
     }
 
-    @Override
-    public String getName() {
+    public String getName(){
         return name;
     }
 
-    @Override
-    public String getPhoneNumber() {
+    public String getPhoneNumber(){
         return phoneNumber;
     }
 
-    @Override
-    public void setPhoneNumber(String phoneNumber) {
-        if (!isValidPhone(phoneNumber))
-            throw new IllegalArgumentException("Phone number must be exactly 10 digits: " + phoneNumber);
+    public void setPhoneNumber(String phoneNumber){
+        if(phoneNumber == null || phoneNumber.length() != 10)       // check for null or wrong input size
+            throw new IllegalArgumentException("Phone number must consist of 10 digits!");
+
+        for(int i = 0; i < phoneNumber.length(); i++){
+            char letter = phoneNumber.charAt(i);        // going through each character in the string
+            if(letter > '9' || letter < '0')          // checking for range (for english character or any other symbol, ASCII code is never in this range)
+                throw new IllegalArgumentException("Phone number must consist of only numeric characters!");
+        }
         this.phoneNumber = phoneNumber;
     }
 
-    // phone must be exactly 10 digits
-    private boolean isValidPhone(String phone) {
-        if (phone == null || phone.length() != 10)
-            return false;
-        for (int i = 0; i < phone.length(); i++) {
-            char c = phone.charAt(i);
-            if (c < '0' || c > '9')
-                return false;
-        }
-        return true;
-    }
-
-    @Override
     public IBST<ITimeSlot, IRide> getSchedule() {
-        return schedule;
+    return schedule;
     }
 
-    @Override
-    public String toString() {
-        return "ID: " + id + ", Name: " + name + ", Phone: " + phoneNumber;
+    public String toString(){
+        return "Person Info:\n\tID: " + id + " | NAME: " + name + " | PHONE NUMBER: " + phoneNumber + ".";
     }
 }
