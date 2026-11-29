@@ -81,7 +81,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
                 p = p.right;
             }
             else
-                return true;
+                found = true;
         }
 
         if(!found)
