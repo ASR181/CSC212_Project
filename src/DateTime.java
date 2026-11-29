@@ -1,22 +1,30 @@
-// Represents a date and time (year, month, day, hour, minute)
+// Represents a date and time
 public class DateTime implements IDateTime {
 
-    private int year;
-    private int month;
-    private int day;
-    private int hour;
-    private int minute;
+    private final int year;
+    private final int month;
+    private final int day;
+    private final int hour;
+    private final int minute;
 
+    // Creates a date and time
     public DateTime(int year, int month, int day, int hour, int minute) {
-        // ranges are taken from the comments in IDateTime
-        if (month < 1 || month > 12)
-            throw new IllegalArgumentException("Invalid month: " + month);
-        if (day < 1 || day > 31)
-            throw new IllegalArgumentException("Invalid day: " + day);
-        if (hour < 0 || hour > 23)
-            throw new IllegalArgumentException("Invalid hour: " + hour);
-        if (minute < 0 || minute > 59)
-            throw new IllegalArgumentException("Invalid minute: " + minute);
+
+        if (month < 1 || month > 12) {
+            throw new IllegalArgumentException("Invalid month!");
+        }
+
+        if (day < 1 || day > 31) {
+            throw new IllegalArgumentException("Invalid day!");
+        }
+
+        if (hour < 0 || hour > 23) {
+            throw new IllegalArgumentException("Invalid hour!");
+        }
+
+        if (minute < 0 || minute > 59) {
+            throw new IllegalArgumentException("Invalid minute!");
+        }
 
         this.year = year;
         this.month = month;
@@ -25,59 +33,79 @@ public class DateTime implements IDateTime {
         this.minute = minute;
     }
 
-    @Override
+    // Returns the year
     public int getYear() {
         return year;
     }
 
-    @Override
+    // Returns the month
     public int getMonth() {
         return month;
     }
 
-    @Override
+    // Returns the day
     public int getDay() {
         return day;
     }
 
-    @Override
+    // Returns the hour
     public int getHour() {
         return hour;
     }
 
-    @Override
+    // Returns the minute
     public int getMinute() {
         return minute;
     }
 
-    // e.g. "10/28/2026 08:45"
-    @Override
+    // Formats the date and time
     public String format() {
-        return twoDigits(month) + "/" + twoDigits(day) + "/" + year + " " + twoDigits(hour) + ":" + twoDigits(minute);
+        return String.format("%02d/%02d/%04d %02d:%02d",
+                month, day, year, hour, minute);
     }
 
-    // adds a 0 before numbers less than 10 (5 -> "05")
-    private String twoDigits(int n) {
-        if (n < 10)
-            return "0" + n;
-        return "" + n;
-    }
-
-    // compare year first, then month, day, hour, and minute
-    @Override
+    // Compares two dates and times
     public int compareTo(IDateTime other) {
-        if (year != other.getYear())
-            return year - other.getYear();
-        if (month != other.getMonth())
-            return month - other.getMonth();
-        if (day != other.getDay())
-            return day - other.getDay();
-        if (hour != other.getHour())
-            return hour - other.getHour();
-        return minute - other.getMinute();
+
+        if (year != other.getYear()) {
+            if (year < other.getYear())
+                return -1;
+            else
+                return 1;
+        }
+
+        if (month != other.getMonth()) {
+            if (month < other.getMonth())
+                return -1;
+            else
+                return 1;
+        }
+
+        if (day != other.getDay()) {
+            if (day < other.getDay())
+                return -1;
+            else
+                return 1;
+        }
+
+        if (hour != other.getHour()) {
+            if (hour < other.getHour())
+                return -1;
+            else
+                return 1;
+        }
+
+        if (minute != other.getMinute()) {
+            if (minute < other.getMinute())
+                return -1;
+            else
+                return 1;
+        }
+
+        return 0;
     }
 
-    @Override
+    // Returns the date and time as a string
     public String toString() {
         return format();
     }
