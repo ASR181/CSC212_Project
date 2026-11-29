@@ -1,34 +1,44 @@
-// A rider has everything a person has, plus an email and a home city
+// Represents a rider
 public class Rider extends Person implements IRider {
 
     private String email;
     private String homeCity;
 
-    // same order as the CSV file: id, name, email, phone, homeCity
-    public Rider(int id, String name, String email, String phoneNumber, String homeCity) {
+    // Creates a rider
+    public Rider(int id, String name, String email,String phoneNumber, String homeCity) {
+
         super(id, name, phoneNumber);
         this.email = email;
         this.homeCity = homeCity;
     }
 
-    @Override
+    // Returns the email
     public String getEmail() {
         return email;
     }
 
-    @Override
+    // Returns the home city
     public String getHomeCity() {
         return homeCity;
     }
 
-    // riders are compared by ID
-    @Override
+    // Compares riders by ID
     public int compareTo(IRider other) {
-        return getId() - other.getId();
+
+        if (getId() < other.getId()) {
+            return -1;
+        } else if (getId() > other.getId()) {
+            return 1;
+        } else {
+            return 0;
+        }
     }
 
+    // Returns rider information
     @Override
     public String toString() {
-        return "Rider [" + super.toString() + ", Email: " + email + ", Home city: " + homeCity + "]";
+        return super.toString()
+                + "\n\tEMAIL: " + email
+                + " | HOME CITY: " + homeCity + ".";
     }
 }
