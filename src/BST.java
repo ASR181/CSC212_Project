@@ -1,7 +1,7 @@
 public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
 
     BSTNode<K,T> root, current;
-    private int nbKeys;
+    private int nbKeys;     // to keep record of keys amount
 
     public BST(){
         root = current = null;
@@ -24,14 +24,14 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
             return false;
         while(p != null){
             q = p;
-            if(key.compareTo(p.key) == 0){
+            if(key.compareTo(p.key) == 0){ // it is the same key
                 current = p;
                 return true;
             }
-            else if(key.compareTo(p.key) < 0)
+            else if(key.compareTo(p.key) < 0)       // the wanted key less than p's
                 p = p.left;
             else
-                p = p.right;
+                p = p.right;        // the wanted key greater than p's
         }
         current = q;
         return false;
@@ -45,7 +45,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
         BSTNode<K,T> p, q;
         q = current;
 
-        if(findKey(key)){
+        if(findKey(key)){       // if false, key shall be set on the parent of the new node
             current = q;
             return false;
         }
@@ -81,7 +81,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
                 p = p.right;
             }
             else
-                found = true;
+                found = true;       // if that is reached,then key.compareTo(p.key) = 0, loop shall break
         }
 
         if(!found)
@@ -107,7 +107,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
 
     private void deleteNode(BSTNode<K, T> n, BSTNode<K, T> parent){
         BSTNode<K, T> child;
-        if(n.left != null)
+        if(n.left != null)      // one side must be at least null
             child = n.left;
         else
             child = n.right;
@@ -132,7 +132,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
         if(p == null)
             return;
         inOrderRec(p.left, list);
-        list.insert(p.data);
+        list.insert(p.data);        // insert data as before going right
         inOrderRec(p.right, list);
     }
 
@@ -149,7 +149,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
         if(l.compareTo(p.key) < 0)
             rangeSearchRec(l, h, p.left, list);
         if(l.compareTo(p.key) <= 0 && h.compareTo(p.key) >= 0)
-            list.insert(p.data);
+            list.insert(p.data);    // if in range then insert
         if(h.compareTo(p.key) > 0)
             rangeSearchRec(l, h, p.right, list);
     }
@@ -173,7 +173,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
     public int nbKeyComp(K key){
         BSTNode<K, T> p = root;
         int count = 0;
-
+        // once key is found, break. increment is already done as long p!= null.
         while(p != null){
             count++;
             if(key.compareTo(p.key) == 0)
