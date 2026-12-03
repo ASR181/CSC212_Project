@@ -1,64 +1,68 @@
 public abstract class Ride implements IRide {
+
     private final int rideId;
-    private static int nextId = 0;
-    private final IDateTime pickupTime;
-    private final IDateTime dropoffTime;
-    private String pickupLocation;
-    private String dropoffLocation;
-    private IDriver driver;
-    //constructor
-    protected Ride(IDateTime pickupTime, IDateTime dropoffTime,String pickupLocation, String dropoffLocation,IDriver driver){
-        this.rideId = ++nextId; // return the right id number and adds to the next
-        this.pickupTime = pickupTime;
-        this.dropoffTime = dropoffTime;
+    private final String pickupLocation;
+    private final String dropoffLocation;
+    private final ITimeSlot timeSlot;
+    private final IDriver driver;
+
+    // Constructor, O(1)
+    protected Ride(int rideId, String pickupLocation, String dropoffLocation,
+                   ITimeSlot timeSlot, IDriver driver) {
+        this.rideId = rideId;
         this.pickupLocation = pickupLocation;
         this.dropoffLocation = dropoffLocation;
+        this.timeSlot = timeSlot;
         this.driver = driver;
     }
-    //getters
-    //returns ride id, O(1)
-    public int getRideId(){
+
+    // Returns the ride ID, O(1)
+    @Override
+    public int getRideId() {
         return rideId;
-    } //returns the pickup date + time, O(1)
-    public IDateTime getPickupTime(){
-        return pickupTime;
-    } // returns the drop off date + time, O(1)
-    public IDateTime getDropoffTime(){
-        return dropoffTime;
-    } // updates the pickup location, O(1)
-    public String getPickupLocation(){
+    }
+
+    // Returns the pickup location, O(1)
+    @Override
+    public String getPickupLocation() {
         return pickupLocation;
-    } // updates the drop off location, O(1)
-    public String getDropoffLocation(){
+    }
+
+    // Returns the drop-off location, O(1)
+    @Override
+    public String getDropoffLocation() {
         return dropoffLocation;
-    } // return the assigned drive, O(1)
-    public IDriver getDriver(){
+    }
+
+    // Returns the pickup and drop-off time slot, O(1)
+    @Override
+    public ITimeSlot getTimeSlot() {
+        return timeSlot;
+    }
+
+    // Returns the assigned driver, O(1)
+    @Override
+    public IDriver getDriver() {
         return driver;
     }
-    //setters
-    // updates the drop off location, O(1)
-    public void setDropoffLocation(String dropoffLocation){
-        this.dropoffLocation = dropoffLocation;
-    } // updates the pickup location, O(1)
-    public void setPickupLocation(String pickupLocation){
-        this.pickupLocation = pickupLocation;
-    } // updates the assigned driver, O(1)
-    public void setDriver(IDriver driver){
-    this.driver = driver;
+
+    // Compares rides by their ID, O(1)
+    @Override
+    public int compareTo(IRide other) {
+        return Integer.compare(rideId, other.getRideId());
     }
-    // compares rides alphabetically by their pickup location, O(1)
-    public int compareTo(IRide other){
-       return this.pickupLocation.compareTo(other.getPickupLocation());
-    }
-    // subclasses implement the rider check
+
+    // Subclasses implement the rider check
+    @Override
     public abstract boolean hasRider(int riderId);
-    // returns a description of the ride, O(1)
-    public String toString(){
-        return ("Ride ID: "+rideId +"\n"+
-                "Pickup Location: "+pickupLocation+", Drop off Location: "+dropoffLocation+"\n" +
-                "Pickup Time: "+pickupTime.format()+", Drop off Time: "+dropoffTime.format()+"\n" +
-                "Driver: "+ driver );
+
+    // Returns a description of the ride, O(1)
+    @Override
+    public String toString() {
+        return "Ride ID: " + rideId + "\n" +
+                "Pickup Location: " + pickupLocation + ", Drop off Location: " + dropoffLocation + "\n" +
+                "Pickup Time: " + timeSlot.getStart().format() +
+                ", Drop off Time: " + timeSlot.getEnd().format() + "\n" +
+                "Driver: " + driver;
     }
-
 }
-

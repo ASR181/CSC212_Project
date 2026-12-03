@@ -1,84 +1,52 @@
-// Represents a shared ride with one or more riders
+// Represents a shared ride with participants stored by rider ID.
 public class SharedRide extends Ride implements ISharedRide {
 
-    private LinkedList<IRider> participants;
-    private int nbParticipants;
+    private final IBST<Integer, IRider> participants;
 
     // Constructor, O(1)
-    public SharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,String dropoffLocation, IDriver driver) {
-        super(pickupTime, dropoffTime, pickupLocation, dropoffLocation, driver);
-        participants = new LinkedList<IRider>();
-        nbParticipants = 0;
+    public SharedRide(int rideId, String pickupLocation, String dropoffLocation,
+                      ITimeSlot timeSlot, IDriver driver) {
+        super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
+        participants = new BST<Integer, IRider>();
     }
 
-    // Returns the list of riders, O(1)
+    // Returns the list of riders sorted by ID, O(n)
+    @Override
     public LinkedList<IRider> getParticipants() {
-        return participants;
+        return participants.inOrder();
     }
 
-    // Adds a rider to the list, O(n)
+    // Adds a rider to the BST, O(h)
+    @Override
     public boolean addParticipant(IRider rider) {
-        if (rider == null || hasRider(rider.getId()))
+        if (rider == null)
             return false;
 
-        if (!participants.empty()) {
-            participants.findFirst();
-            while (!participants.last())
-                participants.findNext();
-        }
-
-        participants.insert(rider);
-        nbParticipants++;
-        return true;
+        return participants.insert(rider.getId(), rider);
     }
 
-    // Removes a rider by ID, O(n)
+    // Removes a rider by ID, O(h)
+    @Override
     public boolean removeParticipantById(int riderId) {
-        if (participants.empty())
-            return false;
-
-        participants.findFirst();
-        while (!participants.last()) {
-            if (participants.retrieve().getId() == riderId) {
-                participants.remove();
-                nbParticipants--;
-                return true;
-            }
-            participants.findNext();
-        }
-
-        if (participants.retrieve().getId() == riderId) {
-            participants.remove();
-            nbParticipants--;
-            return true;
-        }
-
-        return false;
+        return participants.removeKey(riderId);
     }
 
-    // Checks if the list is empty, O(1)
+    // Checks if the BST is empty, O(1)
+    @Override
     public boolean isEmpty() {
         return participants.empty();
     }
 
-    // Checks if a rider with the given ID exists, O(n)
+    // Checks if a rider with the given ID exists, O(h)
+    @Override
     public boolean hasRider(int riderId) {
-        if (participants.empty())
-            return false;
-
-        participants.findFirst();
-        while (!participants.last()) {
-            if (participants.retrieve().getId() == riderId)
-                return true;
-            participants.findNext();
-        }
-
-        return participants.retrieve().getId() == riderId;
+        return participants.findKey(riderId);
     }
 
     // Returns the ride information, O(1)
+    @Override
     public String toString() {
         return "SHARED " + super.toString() + "\n" +
-                "Number of riders: " + nbParticipants;
+                "Number of riders: " + participants.size();
     }
 }
