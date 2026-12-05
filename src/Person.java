@@ -6,10 +6,10 @@ public abstract class Person implements IPerson {
     private IBST<ITimeSlot, IRide> schedule;   // this person's rides, sorted by time slot
 
     public Person(int id, String name, String phoneNumber) {
-    this.id = id;
-    schedule = new BST<ITimeSlot, IRide>();
-    this.name = name;
-    setPhoneNumber(phoneNumber);
+        this.id = id;
+        schedule = new BST<ITimeSlot, IRide>();
+        this.name = name;
+        setPhoneNumber(phoneNumber);
 }
 
     public int getId(){

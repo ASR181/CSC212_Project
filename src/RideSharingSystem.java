@@ -16,6 +16,8 @@ public class RideSharingSystem implements IRideSharingSystem {
     private IBST<String, IBST<Integer, IRide>> ridesByLocation = new BST<>();
     private IBST<IDateTime, IBST<Integer, IRide>> ridesByTime = new BST<>();
 
+    private int lastRideId = 0;
+
     public RideSharingSystem(){
     }
 
@@ -166,7 +168,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return ids;
     }
 
-    // ------------------------------------------------------------------ riders
+    // riders
 
     public boolean addRider(IRider rider){
 
@@ -262,7 +264,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
-    // ----------------------------------------------------------------- drivers
+    // drivers
 
     public boolean addDriver(IDriver driver){
 
@@ -337,36 +339,195 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
-    // ----------------------------------------------------------------- rides
-    // TODO (teammate): schedule (2), cancel, ride searches (4).
-    // These are placeholders so the file compiles; replace them with the Phase 2 code.
+    // rides
 
+    // schedules a private ride, returns the new ride ID, or -1 if any check fails
     public int schedulePrivateRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int riderId, int driverId){
-        return -1;
+
+        if(pickupLocation == null || timeSlot == null)
+            return -1;
+
+        IRider rider = searchRiderById(riderId);
+        IDriver driver = searchDriverById(driverId);
+        if(rider == null || driver == null)
+            return -1;
+
+        // a conflict check is one BST search: findKey is true if any ride overlaps the slot
+        if(rider.getSchedule().findKey(timeSlot) || driver.getSchedule().findKey(timeSlot))
+            return -1;
+
+        lastRideId++;
+        IRide ride = new PrivateRide(lastRideId, pickupLocation, dropoffLocation, timeSlot, rider, driver);
+        addRideToIndexes(ride);
+        rider.getSchedule().insert(timeSlot, ride);
+        return lastRideId;
     }
 
+    // every check is done before anything changes
     public int scheduleSharedRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int[] riderIds, int driverId){
-        return -1;
+
+        if(pickupLocation == null || timeSlot == null || riderIds == null || riderIds.length < 2)
+            return -1;
+
+        IDriver driver = searchDriverById(driverId);
+        if(driver == null || driver.getSchedule().findKey(timeSlot))
+            return -1;
+
+        IRider[] riders = new IRider[riderIds.length];
+        IBST<Integer, IRider> checked = new BST<>();    // temporary BST to detect duplicate IDs
+        for(int i = 0; i < riderIds.length; i++){
+            riders[i] = searchRiderById(riderIds[i]);
+            if(riders[i] == null || riders[i].getSchedule().findKey(timeSlot))
+                return -1;                              // rider missing or busy
+            if(!checked.insert(riderIds[i], riders[i]))
+                return -1;                              // same rider given twice
+        }
+
+        lastRideId++;
+        ISharedRide ride = new SharedRide(lastRideId, pickupLocation, dropoffLocation, timeSlot, driver);
+        for(int i = 0; i < riders.length; i++){
+            ride.addParticipant(riders[i]);
+            riders[i].getSchedule().insert(timeSlot, ride);
+        }
+        addRideToIndexes(ride);
+        return lastRideId;
     }
 
+
+    // deletes the ride from every index and from the schedules of the driver and riders
     public boolean cancelRide(int rideId){
-        return false;
+
+        if(!ridesById.findKey(rideId))
+            return false;
+        IRide ride = ridesById.retrieve();
+
+        ridesById.removeKey(rideId);
+        removeFromRideIndex(ridesByLocation, ride.getPickupLocation(), rideId);
+        removeFromRideIndex(ridesByTime, ride.getTimeSlot().getStart(), rideId);
+
+        removeFromSchedule(ride.getDriver(), ride);
+        if(ride instanceof IPrivateRide)
+            removeFromSchedule(((IPrivateRide) ride).getRider(), ride);
+        else if(ride instanceof ISharedRide){
+            LinkedList<IRider> participants = ((ISharedRide) ride).getParticipants();
+            if(!participants.empty()){
+                participants.findFirst();
+                while(true){
+                    removeFromSchedule(participants.retrieve(), ride);
+                    if(participants.last())
+                        break;
+                    participants.findNext();
+                }
+            }
+        }
+        return true;
     }
 
+    // rides from this pickup location, sorted by ride ID
     public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation){
+        if(pickupLocation != null && ridesByLocation.findKey(pickupLocation))
+            return ridesByLocation.retrieve().inOrder();
         return new LinkedList<IRide>();
     }
 
+    // rides of every rider with this name, found through their schedules, each ride once, sorted by ride ID
     public LinkedList<IRide> searchRidesByRiderName(String riderName){
-        return new LinkedList<IRide>();
+
+        IBST<Integer, IRide> found = new BST<>();    // temporary BST: removes repeats and sorts by ride ID
+        if(riderName == null)
+            return found.inOrder();
+
+        LinkedList<IRider> riders = searchRidersByName(riderName);
+        if(riders.empty())
+            return found.inOrder();
+
+        riders.findFirst();
+        while(true){
+            LinkedList<IRide> rides = riders.retrieve().getSchedule().inOrder();
+            if(!rides.empty()){
+                rides.findFirst();
+                while(true){
+                    found.insert(rides.retrieve().getRideId(), rides.retrieve());   // a repeated ID is ignored
+                    if(rides.last())
+                        break;
+                    rides.findNext();
+                }
+            }
+            if(riders.last())
+                break;
+            riders.findNext();
+        }
+        return found.inOrder();
     }
 
+    // participants of the shared ride with this ID, sorted by rider ID
     public LinkedList<IRider> getSharedRideParticipants(int rideId){
+        if(ridesById.findKey(rideId) && ridesById.retrieve() instanceof ISharedRide)
+            return ((ISharedRide) ridesById.retrieve()).getParticipants();
         return new LinkedList<IRider>();
     }
 
+    // all rides by pickup location (outer BST), ties by ride ID (inner BST)
     public LinkedList<IRide> getAllRidesAlphabetically(){
-        return new LinkedList<IRide>();
+
+        LinkedList<IRide> result = new LinkedList<IRide>();
+        LinkedList<IBST<Integer, IRide>> trees = ridesByLocation.inOrder();
+        if(trees.empty())
+            return result;
+
+        trees.findFirst();
+        while(true){
+            LinkedList<IRide> rides = trees.retrieve().inOrder();
+            if(!rides.empty()){
+                rides.findFirst();
+                while(true){
+                    result.insert(rides.retrieve());
+                    if(rides.last())
+                        break;
+                    rides.findNext();
+                }
+            }
+            if(trees.last())
+                break;
+            trees.findNext();
+        }
+        return result;
+    }
+
+    // adds a new ride to the three ride indexes and to its driver's schedule
+    private void addRideToIndexes(IRide ride){
+        ridesById.insert(ride.getRideId(), ride);
+        addToRideIndex(ridesByLocation, ride.getPickupLocation(), ride);
+        addToRideIndex(ridesByTime, ride.getTimeSlot().getStart(), ride);
+        ride.getDriver().getSchedule().insert(ride.getTimeSlot(), ride);
+    }
+
+    // adds a ride to a BST inside a BST (by pickup location or by pickup time)
+    private <K extends Comparable<K>> void addToRideIndex(IBST<K, IBST<Integer, IRide>> index, K key, IRide ride){
+        if(index.findKey(key))
+            index.retrieve().insert(ride.getRideId(), ride);
+        else{
+            IBST<Integer, IRide> inner = new BST<>();
+            inner.insert(ride.getRideId(), ride);
+            index.insert(key, inner);
+        }
+    }
+
+    // removes a ride from a BST inside a BST; if the inner BST becomes empty, its key is removed also
+    private <K extends Comparable<K>> void removeFromRideIndex(IBST<K, IBST<Integer, IRide>> index, K key, int rideId){
+        if(!index.findKey(key))
+            return;
+        IBST<Integer, IRide> inner = index.retrieve();
+        inner.removeKey(rideId);
+        if(inner.empty())
+            index.removeKey(key);
+    }
+
+    // removes the ride from a person's schedule, only if that exact ride is there
+    private void removeFromSchedule(IPerson person, IRide ride){
+        IBST<ITimeSlot, IRide> schedule = person.getSchedule();
+        if(schedule.findKey(ride.getTimeSlot()) && schedule.retrieve() == ride)
+            schedule.removeKey(ride.getTimeSlot());
     }
 
     public LinkedList<IRide> searchRidesByPickupTimeRange(IDateTime from, IDateTime to) {
