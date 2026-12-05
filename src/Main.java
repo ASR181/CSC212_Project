@@ -122,10 +122,10 @@ public class Main {
         System.out.println("3. Search for riders by home city");
         System.out.println("4. List all rides alphabetically by pickup location");
         System.out.println("5. Show the schedule of a rider or a driver");
-        System.out.println("6. Show the size and height of each index");
+        System.out.println("6. Show the height, smallest possible height and size of each index");
         System.out.println("7. Add a rider");
         System.out.println("8. List rides in a pickup time range");
-        System.out.println("9. Find available drivers for a time slot");
+        System.out.println("9. Find available drivers of a vehicle type for a time slot");
         System.out.println("10. Add a ride");
         System.out.println("11. Cancel a ride");
         System.out.println("12. Remove a rider");
