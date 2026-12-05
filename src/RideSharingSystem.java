@@ -51,6 +51,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 // there is no specific need to adjust exception
                 }
             }
+            ridersById = balanceIdIndex(ridersById, new IRider[ridersById.size()]);     //balancing
             return count;
         } catch(FileNotFoundException e){
             return -1;
@@ -88,6 +89,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
                 }
             }
+            driversById = balanceIdIndex(driversById, new IDriver[driversById.size()]);
             return count;
         } catch(FileNotFoundException e){
             return -1;
@@ -632,5 +634,34 @@ public class RideSharingSystem implements IRideSharingSystem {
             default:
                 return 0;
         }
+    }
+
+    // rebuilds ID index so it has the smallest possible height
+    // the middle is inserted, then the middle of each half
+    private <T extends IPerson> IBST<Integer, T> balanceIdIndex(IBST<Integer, T> index, T[] sorted){
+        LinkedList<T> people = index.inOrder();     // inOrder gives the people sorted by ID
+        int i = 0;
+        if(!people.empty()){
+            people.findFirst();
+            while(true){
+                sorted[i++] = people.retrieve();
+                if(people.last())
+                    break;
+                people.findNext();
+            }
+        }
+        IBST<Integer, T> balanced = new BST<>();
+        insertMiddleFirst(balanced, sorted, 0, sorted.length - 1);
+        return balanced;
+    }
+
+    // inserts sorted[middle] first, then does the same for the left and the right half
+    private <T extends IPerson> void insertMiddleFirst(IBST<Integer, T> tree, T[] sorted, int low, int high){
+        if(low > high)
+            return;
+        int middle = (low + high) / 2;
+        tree.insert(sorted[middle].getId(), sorted[middle]);
+        insertMiddleFirst(tree, sorted, low, middle - 1);
+        insertMiddleFirst(tree, sorted, middle + 1, high);
     }
 }
